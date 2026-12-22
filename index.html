@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freelance Payday, Plain — a floor budget from your own three months</title>
+<style>
+  body { font-family: Georgia, serif; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.55; color: #1a1a1a; }
+  h1 { font-size: 1.7rem; } label { display: block; margin-top: 1rem; font-weight: bold; }
+  input { width: 100%; padding: 0.5rem; font-size: 1rem; box-sizing: border-box; }
+  button { margin-top: 1.2rem; padding: 0.7rem 1.4rem; font-size: 1rem; cursor: pointer; }
+  #out { margin-top: 1.5rem; border-top: 2px solid #1a1a1a; padding-top: 1rem; }
+  .verdict { font-size: 1.25rem; font-weight: bold; }
+  small { color: #444; }
+</style>
+</head>
+<body>
+<h1>Freelance Payday, Plain</h1>
+<p>Freelance and gig income does not arrive in equal months, so a budget built on an average month breaks in the slow one. This page builds the plan from your floor instead: the lowest of your last three months, with a cushion you choose. Enter three months of actual take-home income, the bills that must be paid every month no matter what (rent, minimum payments, utilities, insurance, phone, groceries), a cushion percentage, and how many months of must-pay bills you want held back as a buffer. The page returns your floor, the gap between that floor and your must-pay bills, and the buffer target in dollars. Everything runs on this page, in your browser. Nothing you type is sent anywhere, stored, or tracked, and there is no account, sign-up, or email gate.</p>
+
+<p>A worked example, with made-up numbers: months of $2,900, $4,100, and $3,400, must-pay bills of $2,150, a 10 percent cushion, and a two-month buffer target. The lowest month is $2,900. The floor is $2,900 less 10 percent, which is $2,610. The gap is $2,610 minus $2,150, which is $460 a month above the must-pays even in the floor month. The buffer target is two months of must-pays: $4,300. The verdict is COVERED, because the gap is more than a thin margin over the must-pay total. If the floor had come out below the must-pays, the verdict would say so plainly, and the first moves would be the ones in the checklist below: shrink the must-pay list where a contract honestly allows it, move a due date, or raise the floor by adding a steadier income line. The tool does not pick those moves for you and does not know your situation.</p>
+
+<label>Month 1 take-home income ($)<input id="m1" type="number" min="0" step="0.01" value="2900"></label>
+<label>Month 2 take-home income ($)<input id="m2" type="number" min="0" step="0.01" value="4100"></label>
+<label>Month 3 take-home income ($)<input id="m3" type="number" min="0" step="0.01" value="3400"></label>
+<label>Must-pay bills per month ($)<input id="mustPay" type="number" min="0" step="0.01" value="2150"></label>
+<label>Cushion below the lowest month (%)<input id="cushionPct" type="number" min="0" max="50" step="1" value="10"></label>
+<label>Buffer target (months of must-pay bills)<input id="bufferMonths" type="number" min="0" max="12" step="0.5" value="2"></label>
+<button id="go" type="button">Work out my floor</button>
+
+<div id="out" aria-live="polite"></div>
+
+<h2>The payday routine this page supports</h2>
+<ol>
+<li>When money lands, cover the must-pay bills for the month first, up to the floor amount.</li>
+<li>Send anything above the floor toward the buffer until the buffer target is met.</li>
+<li>Keep a written list of the must-pay bills and their due dates, and re-run this page when either the income pattern or the bill list changes.</li>
+<li>In a month below the floor, the buffer is what covers the difference. That is what it is for.</li>
+</ol>
+
+<h2>Questions people ask</h2>
+<p><strong>Is this financial advice?</strong> No. This page does arithmetic on numbers you enter and shows the result. It is a planning aid, not financial, tax, or legal advice, and it makes no promise about income, savings, or debt. For decisions about taxes, debt, or investments, talk to a qualified professional who knows your situation.</p>
+<p><strong>Why the lowest month and not the average?</strong> Because roughly half of all months fall below the average. A plan that works in the lowest recent month keeps working in the better ones; a plan built on the average fails on a regular schedule.</p>
+<p><strong>What if I have been freelancing for less than three months?</strong> Enter the months you have and treat the result as rough. Re-run it once you have three real months.</p>
+<p><strong>Does a COVERED result mean I am fine?</strong> No. It means one thing only: the floor you entered covers the must-pay list you entered, with the cushion you chose. Bills you left off the list, irregular annual costs, and taxes are not in these numbers unless you put them in the must-pay total.</p>
+<p><strong>Who made this?</strong> Advantaprofit, a bookkeeping practice that works with sole proprietors and small service businesses. The page is free because the arithmetic should be. If your books themselves need a look, that is the paid work, and it starts with a conversation, not this page.</p>
+
+<p><small>Dated December 22, 2026. Free, no sign-up, no tracking. Figures are your own entries; nothing here is a forecast or a guarantee.</small></p>
+
+<script src="core.js"></script>
+<script>
+document.getElementById("go").addEventListener("click", function () {
+  var r = compute({
+    m1: document.getElementById("m1").value,
+    m2: document.getElementById("m2").value,
+    m3: document.getElementById("m3").value,
+    mustPay: document.getElementById("mustPay").value,
+    cushionPct: document.getElementById("cushionPct").value,
+    bufferMonths: document.getElementById("bufferMonths").value
+  });
+  var out = document.getElementById("out");
+  if (!r.ok) { out.innerHTML = "<p><strong>" + r.error + "</strong></p>"; return; }
+  out.innerHTML =
+    "<p class='verdict'>" + r.verdict + "</p>" +
+    "<p>Lowest month: " + fmt(r.lowestCents) + " &middot; Three-month average: " + fmt(r.averageCents) + "</p>" +
+    "<p>Your floor (lowest month less your cushion): <strong>" + fmt(r.floorCents) + "</strong></p>" +
+    "<p>Must-pay bills: " + fmt(r.mustPayCents) + " &middot; Gap: <strong>" + fmt(r.gapCents) + "</strong></p>" +
+    "<p>Buffer target: <strong>" + fmt(r.bufferTargetCents) + "</strong></p>" +
+    "<p>A verdict describes only the numbers entered. It is not a promise that bills will be covered in any future month.</p>";
+});
+</script>
+</body>
+</html>
